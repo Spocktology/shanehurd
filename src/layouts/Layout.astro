@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Shane Hurd — MUFON Field Investigator, Star Team member, and Assistant State Director for Arizona MUFON. Author of "Unidentified Aerial Phenomena: A Beginner\'s Guide to Researching UFOs."', fullViewport = false } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="Shane Hurd" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="starfield"><div class="stars"></div></div>
+
+    <!-- Nav -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-mark"></span>
+        Shane Hurd
+      </a>
+      <div class="nav-links">
+        <a href="/about">About</a>
+        <a href="https://amzn.to/41II8j7" target="_blank" rel="noopener">Book</a>
+        <a href="https://mufon.com/become-a-mufon-field-investigator/" target="_blank" rel="noopener">MUFON</a>
+        <a href="/contact" class="nav-cta">Contact</a>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <slot />
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div>
+          <div class="footer-brand">Shane Hurd</div>
+          <p class="footer-tagline">MUFON Field Investigator · Star Team Member · Assistant State Director, Arizona MUFON. Author of "Unidentified Aerial Phenomena: A Beginner's Guide to Researching UFOs."</p>
+          <div class="social-links">
+            <a href="https://www.imdb.com/name/nm14555072/" title="IMDb" target="_blank" rel="noopener">IMDb</a>
+            <a href="https://amzn.to/41II8j7" title="Amazon Book" target="_blank" rel="noopener">Amazon</a>
+            <a href="https://mufon.com/become-a-mufon-field-investigator/" title="MUFON" target="_blank" rel="noopener">MUFON</a>
+          </div>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://amzn.to/41II8j7" target="_blank" rel="noopener">Buy the Book</a></li>
+            <li><a href="https://mufon.com/become-a-mufon-field-investigator/" target="_blank" rel="noopener">Become a MUFON Investigator</a></li>
+            <li><a href="https://www.imdb.com/name/nm14555072/" target="_blank" rel="noopener">IMDb Profile</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Get in Touch</h4>
+          <ul>
+            <li><a href="/contact">Contact Shane</a></li>
+            <li><a href="/contact">Available for interviews &amp; presentations</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; {new Date().getFullYear()} Shane Hurd. All Rights Reserved.</p>
+        <p>Built with Astro &middot; Deployed on Cloudflare</p>
+      </div>
+    </footer>
+  </body>
+</html>

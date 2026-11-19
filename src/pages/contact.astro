@@ -1,0 +1,259 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = 'Contact Shane Hurd — Interviews, Speaking & Book Signings';
+const description = 'Contact Shane Hurd for speaking engagements, book signings, workshops, media appearances, and interviews. MUFON Field Investigator and author based in Phoenix, Arizona.';
+---
+
+<Layout title={title} description={description}>
+  <section style="padding-top: 120px;">
+    <div class="container">
+      <div class="section-label">Contact</div>
+      <h2 class="section-title">Get in Touch</h2>
+      <p class="section-sub">Speaking engagements, book signings, workshops, media appearances, or just want to talk about the Phoenix Lights — all welcome. Include as much detail as you can so I can give you the best response.</p>
+
+      <div class="contact-grid">
+        <!-- Contact form -->
+        <div class="contact-info">
+          <h3>Send a Message</h3>
+          <p>Fill out the form below and I'll get back to you as soon as possible. Whether it's an interview request, a speaking engagement, or a question about UFO research — I want to hear from you.</p>
+
+          <form id="contact-form" class="contact-form" autocomplete="on">
+            <!-- Honeypot field — hidden from humans, bots fill it -->
+            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+              <label>Do not fill this field<input type="text" name="_hp" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cf-name">Name <span class="req">*</span></label>
+                <input type="text" id="cf-name" name="name" required autocomplete="name" placeholder="Your name" />
+              </div>
+              <div class="form-field">
+                <label for="cf-email">Email <span class="req">*</span></label>
+                <input type="email" id="cf-email" name="email" required autocomplete="email" placeholder="you@email.com" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cf-phone">Phone <span class="opt">(optional)</span></label>
+                <input type="tel" id="cf-phone" name="phone" autocomplete="tel" placeholder="(555) 555-5555" />
+              </div>
+              <div class="form-field">
+                <label for="cf-nature">Nature of contact <span class="req">*</span></label>
+                <select id="cf-nature" name="nature" required>
+                  <option value="" disabled selected>Select a type…</option>
+                  <option value="Speaking Engagement">Speaking Engagement</option>
+                  <option value="Book Signing">Book Signing</option>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Media Appearance">Media Appearance</option>
+                  <option value="Interview Request">Interview Request</option>
+                  <option value="Sighting Report">Sighting Report</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="cf-message">Message <span class="req">*</span></label>
+              <textarea id="cf-message" name="message" required rows="6" placeholder="Tell me about your request, question, or sighting…"></textarea>
+            </div>
+
+            <button type="submit" id="cf-submit" class="btn-primary" style="width:100%;justify-content:center;">
+              Send Message →
+            </button>
+
+            <div class="form-status" id="cf-status" role="alert"></div>
+          </form>
+        </div>
+
+        <!-- Other channels -->
+        <div class="contact-info">
+          <h3>Other Channels</h3>
+          <p>Prefer a different approach? Reach out through any of these, or learn more about Shane's background and credentials.</p>
+          <div class="contact-channels">
+            <a href="https://amzn.to/41II8j7" class="contact-channel" target="_blank" rel="noopener">
+              <div class="channel-icon">📚</div>
+              <div>
+                <div class="channel-label">Book</div>
+                <div class="channel-value">Buy on Amazon →</div>
+              </div>
+            </a>
+            <a href="https://www.imdb.com/name/nm14555072/" class="contact-channel" target="_blank" rel="noopener">
+              <div class="channel-icon">🎬</div>
+              <div>
+                <div class="channel-label">IMDb</div>
+                <div class="channel-value">View profile →</div>
+              </div>
+            </a>
+            <a href="https://mufon.com/become-a-mufon-field-investigator/" class="contact-channel" target="_blank" rel="noopener">
+              <div class="channel-icon">🔍</div>
+              <div>
+                <div class="channel-label">MUFON</div>
+                <div class="channel-value">Become a Field Investigator →</div>
+              </div>
+            </a>
+            <a href="/about" class="contact-channel">
+              <div class="channel-icon">📋</div>
+              <div>
+                <div class="channel-label">About</div>
+                <div class="channel-value">Full bio &amp; credentials →</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .form-field .req {
+    color: var(--accent);
+  }
+  .form-field .opt {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hover);
+    background: var(--bg-deep);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .form-field select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%239499ab' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 36px;
+  }
+  .form-field input::placeholder,
+  .form-field textarea::placeholder {
+    color: var(--text-dim);
+  }
+  .form-field input:focus,
+  .form-field textarea:focus,
+  .form-field select:focus {
+    border-color: var(--accent);
+  }
+  .form-status {
+    text-align: center;
+    font-size: 14px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    display: none;
+  }
+  .form-status.visible { display: block; }
+  .form-status.success {
+    background: rgba(74, 216, 200, 0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .form-status.error {
+    background: rgba(224, 101, 107, 0.1);
+    border: 1px solid #e0656b;
+    color: #e0656b;
+  }
+  @media (max-width: 900px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script is:inline>
+  (function() {
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+
+    var submitBtn = document.getElementById('cf-submit');
+    var status = document.getElementById('cf-status');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var data = {};
+      try {
+        data = {
+          name: form.elements['name'].value.trim(),
+          email: form.elements['email'].value.trim(),
+          phone: form.elements['phone'].value.trim(),
+          nature: form.elements['nature'].value.trim(),
+          message: form.elements['message'].value.trim(),
+          _hp: form.elements['_hp'].value.trim()
+        };
+      } catch(_) {
+        return;
+      }
+
+      if (!data.name || !data.email || !data.nature || !data.message) {
+        showStatus('Please fill in all required fields.', 'error');
+        return;
+      }
+
+      submitBtn.textContent = 'Sending…';
+      submitBtn.disabled = true;
+      status.classList.remove('visible');
+
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+          if (result.success) {
+            showStatus(result.message || 'Message sent!', 'success');
+            form.reset();
+            submitBtn.textContent = 'Send Message →';
+            submitBtn.disabled = false;
+          } else {
+            showStatus(result.error || 'Something went wrong. Please try again.', 'error');
+            submitBtn.textContent = 'Send Message →';
+            submitBtn.disabled = false;
+          }
+        })
+        .catch(function() {
+          showStatus('Network error. Please try again.', 'error');
+          submitBtn.textContent = 'Send Message →';
+          submitBtn.disabled = false;
+        });
+    });
+
+    function showStatus(msg, type) {
+      status.textContent = msg;
+      status.className = 'form-status visible ' + type;
+    }
+  })();
+</script>
