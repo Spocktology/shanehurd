@@ -100,5 +100,167 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         <p>Built with Astro &middot; Deployed on Cloudflare</p>
       </div>
     </footer>
+
+    <!-- Book promo popup (one-time, localStorage-guarded) -->
+    <div id="book-popup-overlay" class="book-popup-overlay" aria-hidden="true">
+      <div class="book-popup" role="dialog" aria-modal="true" aria-labelledby="book-popup-title">
+        <button class="book-popup-close" id="book-popup-close" aria-label="Close">&times;</button>
+        <div class="book-popup-body">
+          <div class="book-popup-image">
+            <img src="/images/shane-book.jpg" alt="Book cover: Unidentified Aerial Phenomena: A Beginner's Guide to Researching UFOs" loading="lazy" />
+          </div>
+          <div class="book-popup-text">
+            <div class="book-popup-label">New Book</div>
+            <h3 id="book-popup-title">Unidentified Aerial Phenomena</h3>
+            <p>A Beginner's Guide to Researching UFOs — tips and advice for investigators of any experience level.</p>
+            <a href="https://amzn.to/41II8j7" class="btn-primary book-popup-cta" target="_blank" rel="noopener">Buy on Amazon &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .book-popup-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, 0.35);
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .book-popup-overlay.visible {
+        display: flex;
+        opacity: 1;
+      }
+      .book-popup {
+        position: relative;
+        max-width: 560px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+        transform: translateY(16px) scale(0.97);
+        transition: transform 0.35s ease;
+      }
+      .book-popup-overlay.visible .book-popup {
+        transform: translateY(0) scale(1);
+      }
+      .book-popup-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 26px;
+        line-height: 1;
+        color: var(--text-dim);
+        cursor: pointer;
+        z-index: 10;
+        transition: color 0.2s;
+        padding: 4px 8px;
+      }
+      .book-popup-close:hover { color: var(--text); }
+      .book-popup-body {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 32px;
+        align-items: center;
+        padding: 36px 32px;
+      }
+      .book-popup-image {
+        display: flex;
+        justify-content: center;
+      }
+      .book-popup-image img {
+        width: 100%;
+        max-width: 140px;
+        border-radius: var(--radius-sm);
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
+      }
+      .book-popup-text { text-align: left; }
+      .book-popup-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--accent);
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .book-popup-text h3 {
+        font-family: var(--font-serif);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--text);
+        margin-bottom: 10px;
+      }
+      .book-popup-text p {
+        font-size: 15px;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 20px;
+      }
+      .book-popup-cta {
+        font-size: 14px;
+        padding: 12px 28px;
+      }
+      @media (max-width: 520px) {
+        .book-popup-body {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          padding: 28px 24px;
+          text-align: center;
+        }
+        .book-popup-image img { max-width: 110px; }
+        .book-popup-text { text-align: center; }
+      }
+    </style>
+
+    <script is:inline>
+      (function() {
+        var KEY = 'shanehurd_book_popup_seen';
+        if (localStorage.getItem(KEY)) return;
+
+        var overlay = document.getElementById('book-popup-overlay');
+        if (!overlay) return;
+
+        function show() {
+          overlay.classList.add('visible');
+          overlay.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        }
+        function dismiss() {
+          overlay.classList.remove('visible');
+          overlay.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+          localStorage.setItem(KEY, '1');
+        }
+
+        // Show after 3 seconds
+        setTimeout(show, 3000);
+
+        // Click outside the popup card closes it
+        overlay.addEventListener('click', function(e) {
+          if (e.target === overlay) dismiss();
+        });
+
+        // Close button
+        var closeBtn = document.getElementById('book-popup-close');
+        if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+        // Escape key
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && overlay.classList.contains('visible')) dismiss();
+        });
+      })();
+    </script>
   </body>
 </html>
