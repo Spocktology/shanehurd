@@ -2,5 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shanehurd",
   "compatibility_date": "2026-11-17",
-  "pages_build_output_dir": "dist"
+  "pages_build_output_dir": "dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shanehurd-ratelimit",
+      "database_id": "626f550e-5fb3-4702-bb66-ca84d7654892"
+    }
+  ]
 }

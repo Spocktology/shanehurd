@@ -64,6 +64,9 @@ const description = 'Contact Shane Hurd for speaking engagements, book signings,
               Send Message →
             </button>
 
+            <!-- Cloudflare Turnstile — invisible bot challenge -->
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHItCYMhKMJnzGBN" data-action="contact" data-theme="light" style="margin-top:4px;"></div>
+
             <div class="form-status" id="cf-status" role="alert"></div>
           </form>
         </div>
@@ -192,6 +195,9 @@ const description = 'Contact Shane Hurd for speaking engagements, book signings,
   }
 </style>
 
+<!-- Cloudflare Turnstile script -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 <script is:inline>
   (function() {
     var form = document.getElementById('contact-form');
@@ -205,13 +211,15 @@ const description = 'Contact Shane Hurd for speaking engagements, book signings,
 
       var data = {};
       try {
+        var turnstileEl = form.querySelector('[name="cf-turnstile-response"]');
         data = {
           name: form.elements['name'].value.trim(),
           email: form.elements['email'].value.trim(),
           phone: form.elements['phone'].value.trim(),
           nature: form.elements['nature'].value.trim(),
           message: form.elements['message'].value.trim(),
-          _hp: form.elements['_hp'].value.trim()
+          _hp: form.elements['_hp'].value.trim(),
+          turnstileToken: turnstileEl ? turnstileEl.value : ''
         };
       } catch(_) {
         return;

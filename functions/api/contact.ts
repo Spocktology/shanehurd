@@ -7,10 +7,31 @@
 //   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZOHO_ACCOUNT_ID
 
 import { getZohoAccessToken, sendZohoMail, type ZohoEnv } from '../_shared/zoho';
+import { checkRateLimit, getClientIp } from '../_shared/ratelimit';
 
-interface Env extends ZohoEnv {}
+interface Env extends ZohoEnv {
+  TURNSTILE_SECRET: string;
+  DB: any; // D1Database — Cloudflare Workers runtime type
+}
 
 const TO_ADDRESS = 'hurdranch@aol.com';
+
+// Verify a Cloudflare Turnstile token server-side
+async function verifyTurnstile(token: string, secret: string): Promise<boolean> {
+  if (!token || !secret) return false;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json() as any;
+    return data.success === true;
+  } catch {
+    return false;
+  }
+}
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
@@ -22,6 +43,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   let nature: string;
   let message: string;
   let hp: string;
+  let turnstileToken: string;
 
   try {
     const body = await request.json();
@@ -31,6 +53,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     nature = String(body?.nature ?? '').trim().slice(0, 100);
     message = String(body?.message ?? '').trim().slice(0, 10000);
     hp = String(body?._hp ?? '').trim(); // honeypot — should be empty
+    turnstileToken = String(body?.turnstileToken || body?.['cf-turnstile-response'] || '').trim();
   } catch {
     return json({ error: 'Invalid request' }, 400);
   }
@@ -38,6 +61,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   // Honeypot — silently succeed for bots
   if (hp) {
     return json({ success: true, message: 'Thanks!' }, 200);
+  }
+
+  // Rate limiting (checked before Turnstile so even tokenless bot spam is counted)
+  const ip = getClientIp(request);
+  const allowed = await checkRateLimit(env, ip, 'contact', 3);
+  if (!allowed) {
+    return json({ error: 'Too many requests. Please try again later.' }, 429);
   }
 
   // Validate
@@ -52,6 +82,15 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
   if (!message || message.length < 5) {
     return json({ error: 'Please provide a message.' }, 400);
+  }
+
+  // Verify Turnstile token (bot protection — blocks bots before reaching Zoho Mail)
+  const turnstileSecret = env?.TURNSTILE_SECRET || '';
+  if (turnstileSecret) {
+    const isHuman = await verifyTurnstile(turnstileToken, turnstileSecret);
+    if (!isHuman) {
+      return json({ error: 'Verification check failed. Please refresh the page and try again.' }, 403);
+    }
   }
 
   // Check Zoho secrets
