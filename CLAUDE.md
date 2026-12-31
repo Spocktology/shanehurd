@@ -26,7 +26,7 @@ npm run build
 npx wrangler pages deploy dist --project-name shanehurd --branch main
 ```
 
-GitHub integration is set up — every push to `main` auto-deploys to Cloudflare Pages.
+Pushing to `main` deploys automatically through GitHub Actions (`.github/workflows/deploy.yml`), using the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The commands above are the manual fallback. The Pages project itself has no Git connection, and Cloudflare can't add one to a Direct Upload project.
 
 ## Project Structure
 
