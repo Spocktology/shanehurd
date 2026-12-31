@@ -256,6 +256,10 @@ const description = 'Contact Shane Hurd for speaking engagements, book signings,
           showStatus('Network error. Please try again.', 'error');
           submitBtn.textContent = 'Send Message →';
           submitBtn.disabled = false;
+        })
+        .then(function() {
+          // Turnstile tokens are single-use, so get a new one for the next submission
+          if (window.turnstile) window.turnstile.reset();
         });
     });
 

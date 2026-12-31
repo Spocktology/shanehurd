@@ -49,11 +49,12 @@ export async function checkRateLimit(
       return false; // rate limited
     }
 
-    // Insert this request
+    // Insert this request. The timestamp must be the same ISO format as windowStart:
+    // SQLite compares them as text, and datetime('now') would sort before it.
     await env.DB.prepare(
       `INSERT OR IGNORE INTO rate_limits (ip, action, created_at)
-       VALUES (?1, ?2, datetime('now'))`
-    ).bind(ip, action).run();
+       VALUES (?1, ?2, ?3)`
+    ).bind(ip, action, new Date(now).toISOString()).run();
 
     return true;
   } catch (e) {

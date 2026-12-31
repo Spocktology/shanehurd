@@ -4,7 +4,7 @@
 // Emails the form submission to hurdranch@aol.com (Shane Hurd)
 // via Zoho Mail using the same credentials as ourmysticjourneys.
 // Requires Pages secrets:
-//   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZOHO_ACCOUNT_ID
+//   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZOHO_ACCOUNT_ID, TURNSTILE_SECRET
 
 import { getZohoAccessToken, sendZohoMail, type ZohoEnv } from '../_shared/zoho';
 import { checkRateLimit, getClientIp } from '../_shared/ratelimit';
@@ -85,12 +85,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 
   // Verify Turnstile token (bot protection — blocks bots before reaching Zoho Mail)
-  const turnstileSecret = env?.TURNSTILE_SECRET || '';
-  if (turnstileSecret) {
-    const isHuman = await verifyTurnstile(turnstileToken, turnstileSecret);
-    if (!isHuman) {
-      return json({ error: 'Verification check failed. Please refresh the page and try again.' }, 403);
-    }
+  if (!env?.TURNSTILE_SECRET) {
+    console.error('Missing secret: TURNSTILE_SECRET');
+    return json({ error: 'The contact form is not configured. Please try again later.' }, 500);
+  }
+  const isHuman = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET);
+  if (!isHuman) {
+    return json({ error: 'Verification check failed. Please refresh the page and try again.' }, 403);
   }
 
   // Check Zoho secrets
@@ -105,12 +106,18 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   // Build the email
   const emailSubject = `[ShaneHurd.com Contact] ${nature} — ${name}`;
 
+  // Zoho's send API has no documented Reply-To field, so a normal reply goes to the
+  // sending address. Give Shane a button that writes to the visitor instead.
+  const replyHref = `mailto:${encodeURIComponent(email).replace('%40', '@')}?subject=${encodeURIComponent(`Re: ${nature} — ShaneHurd.com`)}`;
+
   const html = `<!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f5f5f5;font-family:Inter,-apple-system,sans-serif;color:#222;">
   <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:12px;padding:40px;border:1px solid #e0e0e0;">
     <h2 style="font-size:20px;color:#333;margin:0 0 24px;">New contact form submission — ShaneHurd.com</h2>
+    <p style="margin:0 0 8px;"><a href="${escapeHtml(replyHref)}" style="display:inline-block;background:#2f6fa8;color:#fff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 24px;border-radius:8px;">Reply to ${escapeHtml(name)}</a></p>
+    <p style="font-size:13px;color:#666;margin:0 0 24px;">Please use this button. Your email program's own Reply button will not reach ${escapeHtml(name)}.</p>
     <table style="width:100%;border-collapse:collapse;font-size:15px;">
       <tr><td style="padding:8px 0;font-weight:600;color:#555;width:100px;">Name:</td><td style="padding:8px 0;">${escapeHtml(name)}</td></tr>
       <tr><td style="padding:8px 0;font-weight:600;color:#555;">Email:</td><td style="padding:8px 0;"><a href="mailto:${escapeHtml(email)}" style="color:#4ad8c8;text-decoration:none;">${escapeHtml(email)}</a></td></tr>
